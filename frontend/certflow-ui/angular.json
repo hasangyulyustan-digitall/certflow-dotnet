@@ -24,5 +24,8 @@
         "serve": { "builder": "@angular-devkit/build-angular:dev-server", "options": { "buildTarget": "certflow-ui:build" } }
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }
