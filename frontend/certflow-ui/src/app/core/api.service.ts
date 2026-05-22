@@ -8,9 +8,14 @@ export interface AuthUser { id: string; email: string; fullName: string; departm
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
-  // Runtime Docker deployments still depend on the host exposing the API on this port.
-  private baseUrl = 'http://localhost:5088/api';
-  constructor(private http: HttpClient) {}
+  private baseUrl: string;
+  constructor(private http: HttpClient) {
+    // In Docker, the frontend and API communicate internally through the network
+    // In local dev, frontend connects directly to localhost:5088
+    this.baseUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? 'http://localhost:5088/api'
+      : `http://${window.location.hostname}:5088/api`;
+  }
   login(email: string, password: string) { return this.http.post<AuthUser>(`${this.baseUrl}/auth/login`, { email, password }); }
   register(payload: { email: string; password: string; fullName: string; department?: string }) { return this.http.post<AuthUser>(`${this.baseUrl}/auth/register`, payload); }
   dashboard() { return this.http.get<any>(`${this.baseUrl}/dashboard/summary`); }

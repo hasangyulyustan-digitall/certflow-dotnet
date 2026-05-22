@@ -16,11 +16,16 @@ services:
       timeout: 5s
       retries: 20
       start_period: 10s
+    networks:
+      - certflow-network
 
   api:
     build:
       context: ./backend/CertFlow.Api
+      dockerfile: Dockerfile
+    image: certflow-api:latest
     container_name: certflow-api
+    hostname: api
     environment:
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=certflow;Username=certflow;Password=certflow
       ASPNETCORE_URLS: http://+:8080
@@ -29,15 +34,25 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      - certflow-network
 
   frontend:
     build:
       context: ./frontend/certflow-ui
+      dockerfile: Dockerfile
+    image: certflow-frontend:latest
     container_name: certflow-frontend
     ports:
       - "4200:80"
     depends_on:
       - api
+    networks:
+      - certflow-network
 
 volumes:
   certflow_pgdata:
+
+networks:
+  certflow-network:
+    driver: bridge
